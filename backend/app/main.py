@@ -1,7 +1,21 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy.exc import IntegrityError
 
+from app.api.v1.error_handlers import (
+    app_exception_handler,
+    generic_exception_handler,
+    integrity_error_handler,
+    pydantic_validation_handler,
+)
 from app.api.v1.health import router as health_router
+from app.exceptions import AppException
 
-app = FastAPI(title="Slotly Meet", version="0.1.0")
+app = FastAPI(title="Slotly Meet API")
 
 app.include_router(health_router, prefix="/api/v1")
+
+app.add_exception_handler(AppException, app_exception_handler)  # type: ignore[arg-type]
+app.add_exception_handler(RequestValidationError, pydantic_validation_handler)  # type: ignore[arg-type]
+app.add_exception_handler(IntegrityError, integrity_error_handler)  # type: ignore[arg-type]
+app.add_exception_handler(Exception, generic_exception_handler)
