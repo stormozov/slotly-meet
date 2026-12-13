@@ -15,7 +15,7 @@ app = FastAPI(title="Slotly Meet API")
 
 app.include_router(health_router, prefix="/api/v1")
 
-app.add_exception_handler(AppException, app_exception_handler)
-app.add_exception_handler(RequestValidationError, pydantic_validation_handler)
-app.add_exception_handler(IntegrityError, integrity_error_handler)
+app.add_exception_handler(AppException, app_exception_handler)  # type: ignore[arg-type]
+app.add_exception_handler(RequestValidationError, pydantic_validation_handler)  # type: ignore[arg-type]
+app.add_exception_handler(IntegrityError, integrity_error_handler)  # type: ignore[arg-type]
 app.add_exception_handler(Exception, generic_exception_handler)
