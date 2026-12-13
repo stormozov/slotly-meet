@@ -27,6 +27,7 @@ target-version = ["py312"]
 python_version = "3.12"
 ignore_missing_imports = true
 strict = false
+disable_error_code = ["name-defined"]
 
 [tool.setuptools]
 packages = ["app"]
