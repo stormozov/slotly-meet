@@ -21,4 +21,4 @@ class RefreshToken(Base):
         DateTime(timezone=True), default=datetime.utcnow
     )
 
-    user: Mapped[User] = relationship(back_populates="refresh_tokens")
+    user: Mapped[User] = relationship(back_populates="refresh_tokens")  # type: ignore[name-defined]

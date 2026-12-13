@@ -18,4 +18,4 @@ class Client(Base):
     name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255))
 
-    booking: Mapped[Booking] = relationship(back_populates="client")
+    booking: Mapped[Booking] = relationship(back_populates="client")  # type: ignore[name-defined]

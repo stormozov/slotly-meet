@@ -20,11 +20,14 @@ class Specialist(Base):
     subscription_status: Mapped[str] = mapped_column(String(20), default="free")
     plan_code: Mapped[str] = mapped_column(String(20), default="free")
 
-    user: Mapped[User] = relationship(back_populates="specialist")
+    user: Mapped[User] = relationship(back_populates="specialist")  # type: ignore[name-defined]
+
     schedule_rules: Mapped[list[ScheduleRule]] = relationship(
         back_populates="specialist"
-    )
+    )  # type: ignore[name-defined]
+
     schedule_exceptions: Mapped[list[ScheduleException]] = relationship(
         back_populates="specialist"
-    )
-    bookings: Mapped[list[Booking]] = relationship(back_populates="specialist")
+    )  # type: ignore[name-defined]
+
+    bookings: Mapped[list[Booking]] = relationship(back_populates="specialist")  # type: ignore[name-defined]

@@ -30,5 +30,6 @@ class Booking(Base):
         String(100), unique=True, nullable=True
     )
 
-    specialist: Mapped[Specialist] = relationship(back_populates="bookings")
-    client: Mapped[Client] = relationship(back_populates="booking")
+    specialist: Mapped[Specialist] = relationship(back_populates="bookings")  # type: ignore[name-defined]
+
+    client: Mapped[Client] = relationship(back_populates="booking")  # type: ignore[name-defined]

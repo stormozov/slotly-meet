@@ -31,5 +31,6 @@ class User(Base):
         DateTime(timezone=True), nullable=True
     )
 
-    specialist: Mapped[Specialist] = relationship(back_populates="user", uselist=False)
-    refresh_tokens: Mapped[list[RefreshToken]] = relationship(back_populates="user")
+    specialist: Mapped[Specialist] = relationship(back_populates="user", uselist=False)  # type: ignore[name-defined]
+
+    refresh_tokens: Mapped[list[RefreshToken]] = relationship(back_populates="user")  # type: ignore[name-defined]
