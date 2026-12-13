@@ -1,12 +1,11 @@
+from __future__ import annotations
+
 import uuid
 
 from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.booking import Booking
-from app.models.schedule import ScheduleException, ScheduleRule
-from app.models.user import User
 
 
 class Specialist(Base):
@@ -21,11 +20,18 @@ class Specialist(Base):
     subscription_status: Mapped[str] = mapped_column(String(20), default="free")
     plan_code: Mapped[str] = mapped_column(String(20), default="free")
 
-    user: Mapped[User] = relationship(back_populates="specialist")
-    schedule_rules: Mapped[list[ScheduleRule]] = relationship(
+    user: Mapped[User] = relationship(  # type: ignore[name-defined]
         back_populates="specialist"
     )
-    schedule_exceptions: Mapped[list[ScheduleException]] = relationship(
+
+    schedule_rules: Mapped[list[ScheduleRule]] = relationship(  # type: ignore[name-defined]
         back_populates="specialist"
     )
-    bookings: Mapped[list[Booking]] = relationship(back_populates="specialist")
+
+    schedule_exceptions: Mapped[list[ScheduleException]] = relationship(  # type: ignore[name-defined]
+        back_populates="specialist"
+    )
+
+    bookings: Mapped[list[Booking]] = relationship(  # type: ignore[name-defined]
+        back_populates="specialist"
+    )

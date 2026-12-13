@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
 from enum import StrEnum
@@ -6,8 +8,6 @@ from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.client import Client
-from app.models.specialist import Specialist
 
 
 class BookingStatus(StrEnum):
@@ -30,5 +30,6 @@ class Booking(Base):
         String(100), unique=True, nullable=True
     )
 
-    specialist: Mapped[Specialist] = relationship(back_populates="bookings")
-    client: Mapped[Client] = relationship(back_populates="booking")
+    specialist: Mapped[Specialist] = relationship(back_populates="bookings")  # type: ignore[name-defined]
+
+    client: Mapped[Client] = relationship(back_populates="booking")  # type: ignore[name-defined]

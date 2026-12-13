@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import uuid
 
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.booking import Booking
 
 
 class Client(Base):
@@ -17,4 +18,4 @@ class Client(Base):
     name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255))
 
-    booking: Mapped[Booking] = relationship(back_populates="client")
+    booking: Mapped[Booking] = relationship(back_populates="client")  # type: ignore[name-defined]

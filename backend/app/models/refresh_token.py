@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
 
@@ -5,7 +7,6 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.user import User
 
 
 class RefreshToken(Base):
@@ -20,4 +21,4 @@ class RefreshToken(Base):
         DateTime(timezone=True), default=datetime.utcnow
     )
 
-    user: Mapped[User] = relationship(back_populates="refresh_tokens")
+    user: Mapped[User] = relationship(back_populates="refresh_tokens")  # type: ignore[name-defined]

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import uuid
 from datetime import date, time
 
@@ -5,7 +7,6 @@ from sqlalchemy import Boolean, Date, ForeignKey, Integer, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.specialist import Specialist
 
 
 class ScheduleRule(Base):
@@ -20,7 +21,7 @@ class ScheduleRule(Base):
     buffer_before: Mapped[int] = mapped_column(Integer, default=0)
     buffer_after: Mapped[int] = mapped_column(Integer, default=0)
 
-    specialist: Mapped[Specialist] = relationship(back_populates="schedule_rules")
+    specialist: Mapped[Specialist] = relationship(back_populates="schedule_rules")  # type: ignore[name-defined]
 
 
 class ScheduleException(Base):
@@ -33,4 +34,4 @@ class ScheduleException(Base):
     custom_start: Mapped[time | None] = mapped_column(Time, nullable=True)
     custom_end: Mapped[time | None] = mapped_column(Time, nullable=True)
 
-    specialist: Mapped[Specialist] = relationship(back_populates="schedule_exceptions")
+    specialist: Mapped[Specialist] = relationship(back_populates="schedule_exceptions")  # type: ignore[name-defined]
