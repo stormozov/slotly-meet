@@ -5,8 +5,6 @@ from sqlalchemy import DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.refresh_token import RefreshToken
-from app.models.specialist import Specialist
 
 
 class User(Base):

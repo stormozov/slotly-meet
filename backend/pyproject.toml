@@ -30,3 +30,6 @@ strict = false
 
 [tool.setuptools]
 packages = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/models/*.py" = ["F821"]

@@ -6,8 +6,6 @@ from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.client import Client
-from app.models.specialist import Specialist
 
 
 class BookingStatus(StrEnum):
