@@ -41,7 +41,8 @@ async def login(
         return await service.login(data.email, data.password)
     except AppException as e:
         if e.code == "TOO_MANY_REQUESTS":
-            response.headers["Retry-After"] = str(e.details.get("retry_after", 900))
+            retry_after = e.details.get("retry_after", 900) if e.details else 900
+            response.headers["Retry-After"] = str(retry_after)
         raise
 
 
