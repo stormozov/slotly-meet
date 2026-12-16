@@ -18,6 +18,7 @@ backend/
 │   ├── api/v1/          # Роутеры
 │   ├── core/            # Конфиг и БД
 │   ├── models/          # ORM-модели
+│   ├── repositories/    # Слой доступа к данным (CRUD)
 │   ├── schemas/         # Pydantic-схемы
 │   ├── services/        # Бизнес-логика
 │   └── main.py
