@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -16,7 +16,7 @@ class RefreshTokenRepository(BaseRepository[RefreshToken]):
         stmt = select(RefreshToken).where(
             RefreshToken.token_hash == token_hash,
             RefreshToken.is_revoked.is_(False),
-            RefreshToken.expires_at > datetime.utcnow(),
+            RefreshToken.expires_at > datetime.now(UTC),
         )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
