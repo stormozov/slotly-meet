@@ -15,13 +15,14 @@
 ```text
 backend/
 ├── app/
-│   ├── api/v1/          # Роутеры
-│   ├── core/            # Конфиг и БД
+│   ├── api/v1/          # Роутеры (auth, health и т.д.)
+│   ├── core/            # Конфиг, БД, security
 │   ├── models/          # ORM-модели
 │   ├── repositories/    # Слой доступа к данным (CRUD)
 │   ├── schemas/         # Pydantic-схемы
 │   ├── services/        # Бизнес-логика
 │   └── main.py
+├── tests/               # Интеграционные и unit-тесты
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pyproject.toml
