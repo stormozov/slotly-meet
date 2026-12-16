@@ -10,6 +10,8 @@ dependencies = [
     "alembic==1.13.3",
     "pydantic-settings==2.6.1",
     "python-dotenv==1.0.1",
+    "passlib[bcrypt]==1.7.4",
+    "python-jose[cryptography]==3.3.0",
 ]
 
 [tool.ruff]
@@ -38,3 +40,7 @@ packages = ["app"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 pythonpath = ["."]
+filterwarnings = [
+    "ignore::DeprecationWarning:pytest_asyncio.*",
+    "ignore::DeprecationWarning:jose.*",
+]

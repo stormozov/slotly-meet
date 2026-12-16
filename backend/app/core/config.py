@@ -5,6 +5,10 @@ class Settings(BaseSettings):
     database_url: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+    secret_key: str = "change-me-in-production-please-use-strong-key"
+    algorithm: str = "HS256"
 
 
 settings = Settings()
