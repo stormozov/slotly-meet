@@ -2,20 +2,18 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
 
 
 def create_access_token(subject: str) -> str:
@@ -25,7 +23,6 @@ def create_access_token(subject: str) -> str:
 
 
 def create_refresh_token() -> tuple[str, str]:
-    """Возвращает (plain_token, token_hash)"""
     token = str(uuid4())
     token_hash = sha256(token.encode()).hexdigest()
     return token, token_hash
