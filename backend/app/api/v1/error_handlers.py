@@ -30,7 +30,7 @@ async def pydantic_validation_handler(
         for err in exc.errors()
     ]
     return JSONResponse(
-        status_code=400,
+        status_code=422,
         content={
             "code": "VALIDATION_ERROR",
             "message": "Validation failed",
