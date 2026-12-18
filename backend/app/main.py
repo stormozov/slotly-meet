@@ -10,12 +10,14 @@ from app.api.v1.error_handlers import (
     pydantic_validation_handler,
 )
 from app.api.v1.health import router as health_router
+from app.api.v1.me import router as me_router
 from app.exceptions import AppException
 
 app = FastAPI(title="Slotly Meet API")
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(me_router, prefix="/api/v1")
 
 app.add_exception_handler(AppException, app_exception_handler)  # type: ignore[arg-type]
 app.add_exception_handler(RequestValidationError, pydantic_validation_handler)  # type: ignore[arg-type]
