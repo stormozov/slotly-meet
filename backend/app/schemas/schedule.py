@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import date, time
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -39,4 +39,25 @@ class ScheduleUpdate(BaseModel):
 
 
 class ScheduleRuleOut(ScheduleRuleIn):
+    id: str
+
+
+class ScheduleExceptionIn(BaseModel):
+    exception_date: date
+    is_blocked: bool = True
+    start_local: time | None = None
+    end_local: time | None = None
+
+    @field_validator("end_local")
+    @classmethod
+    def end_after_start(cls, v: time | None, info) -> time | None:
+        if v is None:
+            return v
+        start = info.data.get("start_local")
+        if start and v <= start:
+            raise ValueError("end_local must be after start_local")
+        return v
+
+
+class ScheduleExceptionOut(ScheduleExceptionIn):
     id: str
