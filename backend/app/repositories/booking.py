@@ -36,6 +36,11 @@ class BookingRepository(BaseRepository[Booking]):
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def get_active_in_range(
+        self, specialist_id: UUID, start_utc: datetime, end_utc: datetime
+    ) -> list[Booking]:
+        return await self.get_overlapping_active(specialist_id, start_utc, end_utc)
+
     async def create_safe(self, **kwargs) -> Booking:
         try:
             return await self.create(**kwargs)
