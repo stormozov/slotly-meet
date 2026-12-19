@@ -92,3 +92,30 @@ async def test_exception_beyond_90_days(client: AsyncClient):
         },
     )
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_custom_interval_exception(client: AsyncClient):
+    reg = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "custom@test.com",
+            "password": "Password123",
+            "first_name": "A",
+            "last_name": "B",
+            "slug": "custom-slug",
+        },
+    )
+    token = reg.json()["access_token"]
+    future = (date.today() + timedelta(days=5)).isoformat()
+    response = await client.put(
+        "/api/v1/me/schedule/exceptions",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "exception_date": future,
+            "is_blocked": False,
+            "start_local": "10:00:00",
+            "end_local": "14:00:00",
+        },
+    )
+    assert response.status_code == 200

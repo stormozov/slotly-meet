@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.deps import get_db
@@ -30,19 +31,29 @@ async def register(
     )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login")
 async def login(
     data: LoginRequest,
-    response: Response,
     session: AsyncSession = Depends(get_db),
 ):
     service = AuthService(session)
     try:
-        return await service.login(data.email, data.password)
+        result = await service.login(data.email, data.password)
+        return result
     except AppException as e:
         if e.code == "TOO_MANY_REQUESTS":
-            retry_after = e.details.get("retry_after", 900) if e.details else 900
-            response.headers["Retry-After"] = str(retry_after)
+            retry_after = 900
+            if e.details and "retry_after" in e.details:
+                retry_after = e.details["retry_after"]
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "code": e.code,
+                    "message": e.message,
+                    "details": e.details or {},
+                },
+                headers={"Retry-After": str(retry_after)},
+            )
         raise
 
 
