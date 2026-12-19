@@ -113,3 +113,53 @@ async def test_logout(client: AsyncClient):
         json={"refresh_token": refresh_token},
     )
     assert response2.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_brute_force_lockout(client: AsyncClient):
+    await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "brute@test.com",
+            "password": "Password123",
+            "first_name": "A",
+            "last_name": "B",
+            "slug": "brute-slug",
+        },
+    )
+    for _ in range(5):
+        await client.post(
+            "/api/v1/auth/login",
+            json={"email": "brute@test.com", "password": "wrong"},
+        )
+    response = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "brute@test.com", "password": "wrong"},
+    )
+    assert response.status_code == 429
+    assert response.json()["code"] == "TOO_MANY_REQUESTS"
+    assert "Retry-After" in response.headers
+
+
+@pytest.mark.asyncio
+async def test_login_resets_failed_count(client: AsyncClient):
+    await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "reset@test.com",
+            "password": "Password123",
+            "first_name": "A",
+            "last_name": "B",
+            "slug": "reset-slug",
+        },
+    )
+    for _ in range(3):
+        await client.post(
+            "/api/v1/auth/login",
+            json={"email": "reset@test.com", "password": "wrong"},
+        )
+    response = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "reset@test.com", "password": "Password123"},
+    )
+    assert response.status_code == 200

@@ -91,6 +91,16 @@ class AuthService:
         locked_until = None
         if count >= 5:
             locked_until = now + timedelta(minutes=15)
+            await self.user_repo.update_failed_login(
+                user, count, first_failed, locked_until
+            )
+            await self.session.commit()
+            raise AppException(
+                "TOO_MANY_REQUESTS",
+                "Too many requests",
+                429,
+                {"retry_after": 900},
+            )
 
         await self.user_repo.update_failed_login(
             user, count, first_failed, locked_until
