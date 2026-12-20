@@ -26,3 +26,28 @@ class BookingDetails(BaseModel):
     status: str
     client_name: str
     client_email: str
+
+
+class BookingListItem(BaseModel):
+    id: str
+    booking_uid: str
+    start_utc: datetime
+    end_utc: datetime
+    status: str
+    client_name: str
+    client_email: str
+    cancel_reason: str | None = None
+
+
+class BookingList(BaseModel):
+    items: list[BookingListItem]
+
+
+class CancelRequest(BaseModel):
+    cancel_reason: str | None = Field(default=None, max_length=500)
+
+
+class CancellationResult(BaseModel):
+    booking_uid: str
+    status: str
+    email_sent: bool = False

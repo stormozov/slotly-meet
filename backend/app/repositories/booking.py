@@ -69,3 +69,43 @@ class BookingRepository(BaseRepository[Booking]):
                     status_code=409,
                 ) from e
             raise
+
+    async def get_upcoming(self, specialist_id: UUID, now: datetime) -> list[Booking]:
+        stmt = (
+            select(Booking)
+            .where(
+                Booking.specialist_id == specialist_id,
+                Booking.status == "ACTIVE",
+                Booking.start_utc > now,
+            )
+            .options(selectinload(Booking.client))
+            .order_by(Booking.start_utc)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_past(self, specialist_id: UUID, now: datetime) -> list[Booking]:
+        stmt = (
+            select(Booking)
+            .where(
+                Booking.specialist_id == specialist_id,
+                Booking.start_utc <= now,
+            )
+            .options(selectinload(Booking.client))
+            .order_by(Booking.start_utc.desc())
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_cancelled(self, specialist_id: UUID) -> list[Booking]:
+        stmt = (
+            select(Booking)
+            .where(
+                Booking.specialist_id == specialist_id,
+                Booking.status == "CANCELLED",
+            )
+            .options(selectinload(Booking.client))
+            .order_by(Booking.start_utc.desc())
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
