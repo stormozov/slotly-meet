@@ -4,9 +4,11 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.exceptions import AppException
 from app.models.booking import Booking
+from app.models.specialist import Specialist
 from app.repositories.base import BaseRepository
 
 
@@ -15,7 +17,14 @@ class BookingRepository(BaseRepository[Booking]):
         super().__init__(session, Booking)
 
     async def get_by_booking_uid(self, booking_uid: str) -> Booking | None:
-        stmt = select(Booking).where(Booking.booking_uid == booking_uid)
+        stmt = (
+            select(Booking)
+            .where(Booking.booking_uid == booking_uid)
+            .options(
+                selectinload(Booking.specialist).selectinload(Specialist.user),
+                selectinload(Booking.client),
+            )
+        )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
