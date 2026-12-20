@@ -16,3 +16,13 @@ class BookingResponse(BaseModel):
     end_utc: datetime
     status: str
     email_sent: bool = False
+
+
+class BookingDetails(BaseModel):
+    booking_uid: str
+    specialist_name: str
+    start_utc: datetime
+    end_utc: datetime
+    status: str
+    client_name: str
+    client_email: str
