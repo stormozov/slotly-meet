@@ -1,7 +1,7 @@
 from datetime import UTC, date, datetime
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.deps import get_db
@@ -69,6 +69,7 @@ async def get_available_slots(
 async def create_booking(
     slug: str,
     data: BookingCreate,
+    background_tasks: BackgroundTasks,
     idempotency_key: str = Header(..., alias="Idempotency-Key"),
     session: AsyncSession = Depends(get_db),
 ):
@@ -87,7 +88,9 @@ async def create_booking(
         raise AppException("SPECIALIST_NOT_FOUND", "Specialist not found", 404)
 
     service = BookingService(session)
-    return await service.create_booking(specialist, data, idempotency_key)
+    return await service.create_booking(
+        specialist, data, idempotency_key, background_tasks
+    )
 
 
 @router.get("/bookings/{booking_uid}", response_model=BookingDetails)
