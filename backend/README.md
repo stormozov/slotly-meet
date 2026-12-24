@@ -12,7 +12,7 @@
 
 ## Структура
 
-``` text
+```text
 backend/
 ├── app/
 │   ├── api/v1/          # Роутеры
@@ -25,18 +25,36 @@ backend/
 ├── tests/               # Интеграционные и unit-тесты
 ├── Dockerfile
 ├── docker-compose.yml
+├── onreza.toml
 ├── pyproject.toml
 └── .env.example
 ```
 
-## Запуск через Docker
-```Bash
+## Локальный запуск через Docker
+
+### Требования
+- Docker и Docker Compose установлены
+
+### Шаги
+
+1. Скопируй `.env.example` в `.env`:
+```bash
+cp .env.example .env
+```
+
+2. Запусти
+```bash
 docker compose up -d --build
 docker compose exec backend alembic upgrade head
 ```
 
+3. Проверь
+```bash
+curl http://localhost:8000/api/v1/health
+```
+
 ## Тесты
-```Bash
+```bash
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
@@ -53,3 +71,53 @@ pytest tests/ -v
 - PUT /api/v1/me/profile — обновление профиля
 - GET/PUT /api/v1/me/schedule/rules — регулярное расписание
 - GET/PUT /api/v1/me/schedule/exceptions — исключения
+
+## Деплой на ONREZA
+
+### Подготовка
+
+1. Убедись, что в репозитории есть файл `backend/onreza.toml` с конфигурацией FastAPI.
+2. Все секреты (`DATABASE_URL`, JWT-секреты, SMTP) задаются только в панели ONREZA, не в репозитории.
+
+### Создание проекта
+
+1. В панели ONREZA нажми **Создать проект**.
+2. Выбери репозиторий `stormozov/slotly-meet`, ветка `main`.
+3. Укажи:
+   - **Корневая директория**: `backend`
+   - **Пресет фреймворка**: `FastAPI`
+   - **Триггер автодеплоя**: `Корневая директория`
+4. Нажми **Задеплоить**.
+
+### Переменные окружения
+
+В настройках проекта → **Переменные** задай:
+
+| Ключ | Описание |
+|------|----------|
+| `DATABASE_URL` | Строка подключения к боевой PostgreSQL (формат `postgresql+asyncpg://...`) |
+| `SECRET_KEY` | Секрет для JWT |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Настройки почты (если используются) |
+
+Отмечай секретные значения как **Secret**.
+
+### Миграции
+
+После первого деплоя зайди в контейнер и примени миграции:
+
+```bash
+# Через CLI ONREZA или в логах контейнера
+alembic upgrade head
+```
+
+Или добавь команду миграций в start-команду сервиса.
+
+### Проверка
+
+После деплоя проверь:
+
+```bash
+curl https://<твой-домен>.onreza.app/api/v1/health
+```
+
+Ожидаемый ответ: `{"status":"ok","database":"connected"}`.

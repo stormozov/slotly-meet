@@ -44,4 +44,7 @@ pythonpath = ["."]
 filterwarnings = [
     "ignore::DeprecationWarning:pytest_asyncio.*",
     "ignore::DeprecationWarning:jose.*",
+    "ignore::DeprecationWarning:fastapi.*",
+    "ignore::DeprecationWarning:starlette.*",
 ]
+
