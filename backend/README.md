@@ -55,11 +55,20 @@ curl http://localhost:8000/api/v1/health
 
 ## Тесты
 ```bash
+# Установка uv (если нет)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Установка зависимостей
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
+
+# Запуск базы данных для тестов
 docker compose up -d db
+
+# Запуск тестов
+uv run pytest tests/ -v
+# или
+source .venv/bin/activate
 pytest tests/ -v
 ```
 
