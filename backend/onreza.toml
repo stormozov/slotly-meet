@@ -1,10 +1,4 @@
 [deploy]
 python_version = "3.12"
-runtime = "python"
-server = "uvicorn"
 application = "app.main:app"
-entrypoint = "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
-
-install_command = "uv sync --no-dev"
-build_command = ""
-output_directory = "."
+server = "uvicorn"
