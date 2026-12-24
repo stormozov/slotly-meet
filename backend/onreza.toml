@@ -1,0 +1,4 @@
+[deploy]
+python_version = "3.12"
+application = "app.main:app"
+server = "uvicorn"
