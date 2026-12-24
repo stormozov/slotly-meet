@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from fastapi import BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exceptions import AppException
@@ -8,6 +9,7 @@ from app.models.specialist import Specialist
 from app.repositories.booking import BookingRepository
 from app.repositories.client import ClientRepository
 from app.schemas.booking import BookingCreate
+from app.services.email import email_service
 
 
 class BookingService:
@@ -21,6 +23,7 @@ class BookingService:
         specialist: Specialist,
         data: BookingCreate,
         idempotency_key: str,
+        background_tasks: BackgroundTasks | None = None,
     ) -> dict:
         existing = await self.booking_repo.get_by_idempotency_key(idempotency_key)
         if existing:
@@ -62,10 +65,37 @@ class BookingService:
 
         await self.session.commit()
 
+        email_sent = False
+        if background_tasks:
+            specialist_name = (
+                f"{specialist.user.first_name} {specialist.user.last_name}"
+            )
+            background_tasks.add_task(
+                email_service.send_booking_confirmation,
+                to=data.client_email,
+                client_name=data.client_name,
+                specialist_name=specialist_name,
+                start_utc=booking.start_utc,
+                end_utc=booking.end_utc,
+                timezone=specialist.timezone,
+                booking_uid=booking.booking_uid,
+            )
+            background_tasks.add_task(
+                email_service.send_booking_notification_to_specialist,
+                to=specialist.user.email,
+                specialist_name=specialist_name,
+                client_name=data.client_name,
+                client_email=data.client_email,
+                start_utc=booking.start_utc,
+                end_utc=booking.end_utc,
+                timezone=specialist.timezone,
+            )
+            email_sent = True
+
         return {
             "booking_uid": booking.booking_uid,
             "start_utc": booking.start_utc,
             "end_utc": booking.end_utc,
             "status": booking.status,
-            "email_sent": False,
+            "email_sent": email_sent,
         }
