@@ -1,4 +1,13 @@
+#:schema https://docs.onreza.ru/schemas/onreza-project-v1.schema.json
+
+[project]
+id = "01a2a95b-46d5-71c9-a535-1c1c0390780c"
+name = "slotly-backend"
+workspace = "slotly-meet"
+
 [deploy]
+compute = "process"
+runtime = "python"
 python_version = "3.12"
 application = "app.main:app"
 server = "uvicorn"
